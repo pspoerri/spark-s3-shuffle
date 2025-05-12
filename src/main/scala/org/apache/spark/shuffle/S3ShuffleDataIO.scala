@@ -66,5 +66,9 @@ class S3ShuffleDataIO(sparkConf: SparkConf) extends ShuffleDataIO {
       // Calls S3ShuffleManager.unregisterShuffle on the driver and on all executors.
       blockManagerMaster.removeShuffle(shuffleId, blocking)
     }
+
+    override def supportsReliableStorage(): Boolean = {
+      true
+    }
   }
 }
