@@ -17,6 +17,8 @@ jobs:
       fail-fast: true
       matrix:
         include:
+        - spark: 4.0.5
+          scala: 2.13.16
         - spark: 4.1.4
           scala: 2.13.17
         - spark: 4.2.1
