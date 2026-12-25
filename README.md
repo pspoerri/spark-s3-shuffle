@@ -3,8 +3,10 @@
 This plugin allows storing [Apache Spark](https://spark.apache.org/) shuffle data on S3 compatible object storage (e.g.
 S3A, COS). It uses the Java Hadoop-Filesystem abstraction for interoperability for COS, S3A and even local file systems.
 
-Builds for Spark 3.1.x are tagged with `vX.X-spark3.1` and tracked on
-branch [spark-3.1](https://github.com/IBM/spark-s3-shuffle/tree/spark-3.1).
+This version supports Spark 4.1, 4.2 and 4.3 (Scala 2.13, Java 17 or later). Use release
+[v0.9.6](https://github.com/IBM-Labs/spark-s3-shuffle/releases/tag/v0.9.6) or earlier for Spark 3.x. Builds for Spark
+3.1.x are tagged with `vX.X-spark3.1` and tracked on
+branch [spark-3.1](https://github.com/IBM-Labs/spark-s3-shuffle/tree/spark-3.1).
 
 *Note*: This plugin is based on [Apache Spark Pull Request #34864](https://github.com/apache/spark/pull/34864/files). It
 has since been significantly rewritten.
@@ -16,6 +18,12 @@ Examples are available [here](./examples).
 ```bash
 sbt package  # Creates a minimal jar.
 sbt assembly # Creates the full assembly with all dependencies, notably hadoop cloud.
+```
+
+The Spark and Scala versions are selected with environment variables:
+
+```bash
+SPARK_VERSION=4.1.4 SCALA_VERSION=2.13.17 sbt package
 ```
 
 ## Formatting Code
@@ -62,6 +70,8 @@ Changing these values might have an impact on performance.
 - `spark.shuffle.checksum.enabled`: Enables checksums on Shuffle files (default: `true`)
 
   **Note**: This option creates additional overhead if active. Suggested configuration: `false`.
+
+- `spark.shuffle.checksum.algorithm`: Checksum algorithm: `ADLER32` (default), `CRC32` or `CRC32C`.
 
 - `spark.shuffle.s3.useSparkShuffleFetch`: Uses the Spark shuffle fetch iterator.
 
@@ -110,8 +120,8 @@ to Java > 11:
 
 Copy one of the following files to your spark path:
 
-- `spark-s3-shuffle_2.12-SPARK_VERSION_SNAPSHOT-jar-with-dependencies.jar` (created by `sbt assembly`)
-- `spark-s3-shuffle_2.12-SPARK_VERSION_SNAPSHOT.jar` (created by `sbt package`)
+- `spark-s3-shuffle_2.13-SPARK_VERSION_SNAPSHOT-jar-with-dependencies.jar` (created by `sbt assembly`)
+- `spark-s3-shuffle_2.13-SPARK_VERSION_SNAPSHOT.jar` (created by `sbt package`)
 
 ### With S3 Plugin
 
@@ -136,12 +146,19 @@ Add the following lines to your Spark configuration:
     --conf spark.shuffle.s3.rootDir=SHUFFLE_ROOT
 ```
 
-**Optional**: Manually add the AWS SDK if you want to use `spark-s3-shuffle_2.12-1.0-SNAPSHOT.jar`:
+**Optional**: Manually add the AWS SDK if you want to use `spark-s3-shuffle_2.13-1.0-SNAPSHOT.jar`:
 
 ```
-    --conf spark.driver.extraClassPath='/opt/spark/jars/aws-java-sdk-bundle-1.11.375.jar,/opt/spark/jars/hadoop-aws-3.2.0.jar'
-    --conf spark.executor.extraClassPath='/opt/spark/jars/aws-java-sdk-bundle-1.11.375.jar,/opt/spark/jars/hadoop-aws-3.2.0.jar'
+    --conf spark.driver.extraClassPath='/opt/spark/jars/bundle-2.35.4.jar:/opt/spark/jars/hadoop-aws-3.5.0.jar'
+    --conf spark.executor.extraClassPath='/opt/spark/jars/bundle-2.35.4.jar:/opt/spark/jars/hadoop-aws-3.5.0.jar'
 ```
+
+Spark 4 uses the AWS SDK v2 (`software.amazon.awssdk:bundle`). The versions need to match your Spark version:
+
+| Spark    | `hadoop-aws` | `software.amazon.awssdk:bundle` |
+|----------|--------------|---------------------------------|
+| 4.1      | 3.4.2        | 2.29.52                         |
+| 4.2, 4.3 | 3.5.0        | 2.35.4                          |
 
 #### Performance Tuning
 

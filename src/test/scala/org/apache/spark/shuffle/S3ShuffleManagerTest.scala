@@ -173,6 +173,33 @@ class S3ShuffleManagerTest extends AnyFunSuite {
     }
   }
 
+  test("foldByKey_CRC32C") {
+    val conf = newSparkConf()
+    conf.set("spark.shuffle.checksum.algorithm", "CRC32C")
+    runWithSparkConf(conf)
+  }
+
+  test("sqlShuffle") {
+    val conf = newSparkConf()
+    conf.set("spark.sql.shuffle.orderIndependentChecksum.enabled", "true")
+    conf.set("spark.sql.autoBroadcastJoinThreshold", "-1")
+    val spark = SparkSession.builder().config(conf).getOrCreate()
+    try {
+      val numValues = 10000L
+      val numKeys = 100L
+      val values = spark.range(0, numValues, 1, 4).selectExpr("id", s"id % $numKeys AS key")
+      // More partitions than spark.shuffle.sort.bypassMergeThreshold.
+      val counts = values.repartition(250).groupBy("key").count()
+      val result = values.join(counts, "key").selectExpr("count(*)", "min(count)", "max(count)", "sum(id)").head()
+      assert(result.getLong(0) == numValues)
+      assert(result.getLong(1) == numValues / numKeys)
+      assert(result.getLong(2) == numValues / numKeys)
+      assert(result.getLong(3) == numValues * (numValues - 1) / 2)
+    } finally {
+      spark.stop()
+    }
+  }
+
   private def runWithSparkConf(conf: SparkConf) = {
     val sc = new SparkContext(conf)
 

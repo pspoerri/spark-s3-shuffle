@@ -66,7 +66,8 @@ class S3ShuffleDispatcher extends Logging {
   val forceBatchFetch: Boolean = conf.getBoolean("spark.shuffle.s3.forceBatchFetch", defaultValue = false)
 
   // Spark feature
-  val checksumAlgorithm: String = SparkEnv.get.conf.get(config.SHUFFLE_CHECKSUM_ALGORITHM)
+  // Not cached: The dispatcher outlives the SparkContext and the algorithm must match the one used by the writers.
+  def checksumAlgorithm: String = SparkEnv.get.conf.get(config.SHUFFLE_CHECKSUM_ALGORITHM)
   val checksumEnabled: Boolean = SparkEnv.get.conf.get(config.SHUFFLE_CHECKSUM_ENABLED)
 
   val fs: FileSystem = FileSystem.get(
