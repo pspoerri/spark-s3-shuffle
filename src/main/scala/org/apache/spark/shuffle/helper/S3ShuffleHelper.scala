@@ -7,7 +7,7 @@ import org.apache.spark.shuffle.IndexShuffleBlockResolver.NOOP_REDUCE_ID
 import org.apache.spark.storage.{BlockId, ShuffleChecksumBlockId, ShuffleIndexBlockId}
 
 import java.io.{BufferedInputStream, BufferedOutputStream, DataInputStream, DataOutputStream}
-import java.util.zip.{Adler32, CRC32, Checksum}
+import java.util.zip.{Adler32, CRC32, CRC32C, Checksum}
 import scala.concurrent.ExecutionContext.Implicits.global
 import scala.concurrent.duration.Duration
 import scala.concurrent.{Await, Future, blocking}
@@ -111,6 +111,8 @@ object S3ShuffleHelper extends Logging {
         new Adler32()
       case "CRC32" =>
         new CRC32()
+      case "CRC32C" =>
+        new CRC32C()
       case _ =>
         throw new UnsupportedOperationException(f"Unsupported shuffle checksum algorithm: ${algorithm}.")
     }

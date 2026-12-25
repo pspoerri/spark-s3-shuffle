@@ -31,11 +31,11 @@ import org.apache.spark.shuffle.helper.{S3ShuffleDispatcher, S3ShuffleHelper}
 import org.apache.spark.storage.S3ShuffleReader
 
 import java.util.concurrent.ConcurrentHashMap
-import scala.collection.JavaConverters._
+import scala.jdk.CollectionConverters._
 
 /** This class was adapted from Apache Spark: SortShuffleManager.scala
   */
-private[spark] class S3ShuffleManager(conf: SparkConf) extends ShuffleManager with Logging {
+private[spark] class S3ShuffleManager(conf: SparkConf) extends S3ShuffleManagerBase with Logging {
   val versionString = s"${SparkS3ShuffleBuild.name}-${SparkS3ShuffleBuild.version} " +
     s"for ${SparkS3ShuffleBuild.sparkVersion}_${SparkS3ShuffleBuild.scalaVersion}"
   logInfo(s"Configured S3ShuffleManager (${versionString}).")

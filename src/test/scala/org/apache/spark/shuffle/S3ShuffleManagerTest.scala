@@ -45,7 +45,7 @@ import java.net.URLClassLoader
 import java.nio.file.Files
 import java.util.UUID
 import java.util.zip.CRC32
-import scala.collection.JavaConverters._
+import scala.jdk.CollectionConverters._
 import scala.concurrent.Await
 import scala.util.Random
 
@@ -95,6 +95,7 @@ class S3ShuffleManagerTest extends AnyFunSuite with TimeLimits {
 
   test("sql") {
     withSparkContext(
+      "spark.sql.shuffle.orderIndependentChecksum.enabled" -> "true",
       "spark.sql.autoBroadcastJoinThreshold" -> "-1"
     ) { (sc, _) =>
       val spark = SparkSession.builder().config(sc.getConf).getOrCreate()
@@ -119,6 +120,7 @@ class S3ShuffleManagerTest extends AnyFunSuite with TimeLimits {
       "spark.network.maxRemoteBlockSizeFetchToMem" -> "0"
     ),
     "CRC32 checksums" -> Seq("spark.shuffle.checksum.algorithm" -> "CRC32"),
+    "CRC32C checksums" -> Seq("spark.shuffle.checksum.algorithm" -> "CRC32C"),
     "no caches" -> Seq(
       "spark.shuffle.s3.cachePartitionLengths" -> "false",
       "spark.shuffle.s3.cacheChecksums" -> "false"
@@ -375,7 +377,7 @@ class S3ShuffleManagerTest extends AnyFunSuite with TimeLimits {
       "spark.executor.extraClassPath" -> classPath.mkString(File.pathSeparator),
       // There is no Spark installation: Use the class path of the tests.
       "spark.executorEnv.SPARK_TESTING" -> "1",
-      "spark.executorEnv.SPARK_SCALA_VERSION" -> "2.12"
+      "spark.executorEnv.SPARK_SCALA_VERSION" -> "2.13"
     )
   }
 
