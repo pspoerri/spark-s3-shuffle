@@ -38,7 +38,7 @@ scalacOptions ++= Seq("-deprecation", "-unchecked", "-release:17")
 // Spark 4.3 moved shuffleBlockResolver from ShuffleManager to BlockingShuffleManager.
 Compile / unmanagedSourceDirectories += {
   val isSpark43 = VersionNumber(sparkVersion).matchesSemVer(SemanticSelector(">=4.3"))
-  (Compile / sourceDirectory).value / (if (isSpark43) "spark-4.3" else "spark-4.1")
+  (Compile / sourceDirectory).value / (if (isSpark43) "spark-4.3" else "spark-4.0")
 }
 
 artifactName := { (sv: ScalaVersion, module: ModuleID, artifact: Artifact) =>
