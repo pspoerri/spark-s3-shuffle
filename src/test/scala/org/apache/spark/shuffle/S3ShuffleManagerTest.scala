@@ -180,7 +180,7 @@ class S3ShuffleManagerTest extends AnyFunSuite with TimeLimits {
       "spark.dynamicAllocation.maxExecutors" -> "3",
       "spark.dynamicAllocation.executorIdleTimeout" -> "2s",
       // Spark otherwise keeps the executors which wrote the shuffle.
-      "spark.dynamicAllocation.shuffleTracking.timeout" -> "2s"
+      "spark.dynamicAllocation.shuffleTracking.enabled" -> "false"
     )
     withSparkContext(settings: _*) { (sc, root) =>
       def waitForScaleIn(): Unit = eventually(timeout(60.seconds), interval(200.millis)) {
@@ -223,6 +223,36 @@ class S3ShuffleManagerTest extends AnyFunSuite with TimeLimits {
       waitForScaleIn()
       sc.cleaner.get.doCleanupShuffle(handle(rdd).shuffleId, blocking = true)
       assert(shuffleFiles(root).isEmpty)
+    }
+  }
+
+  test("finished map tasks do not run again if an executor is lost") {
+    withSparkContext(executorSettings: _*) { (sc, root) =>
+      eventually(timeout(60.seconds), interval(200.millis))(assert(sc.getExecutorIds().size == 3))
+      val release = Files.createTempDirectory("spark-s3-shuffle-release").resolve("file").toFile
+      val executors = sc.collectionAccumulator[String]
+      val rdd = sc
+        .parallelize(0 until 4, 4)
+        .map { v =>
+          // The last map task keeps the stage running until the executor is gone.
+          while (v == 3 && !release.exists()) Thread.sleep(100)
+          executors.add(SparkEnv.get.executorId)
+          (v, v)
+        }
+        .partitionBy(new HashPartitioner(2))
+      val stage = sc.submitMapStage(rdd.dependencies.head.asInstanceOf[ShuffleDependency[_, _, _]])
+      try {
+        eventually(timeout(60.seconds), interval(200.millis))(assert(executors.value.size == 3))
+        val lost = executors.value.get(0)
+        assert(sc.killExecutors(Seq(lost)))
+        eventually(timeout(60.seconds), interval(200.millis))(assert(!sc.getExecutorIds().contains(lost)))
+      } finally {
+        release.createNewFile()
+      }
+      Await.result(stage, 60.seconds)
+      assert(executors.value.size == 4)
+      assert(rdd.map(_._1).collect().toSeq.sorted == (0 until 4))
+      Utils.deleteRecursively(release.getParentFile)
     }
   }
 
