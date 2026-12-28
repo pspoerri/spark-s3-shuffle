@@ -41,6 +41,6 @@ mvn deploy:deploy-file \
   -DrepositoryId=github \
   -Dfile="${FILE}" \
   -Dpom="${POM}" \
-  -DgroupId=com.ibm \
+  -DgroupId=ch.pascalspoerri \
   -DartifactId="spark-s3-shuffle${SCALA_VERSION}" \
   -Dversion="${VERSION}${SPARK_VERSION}"

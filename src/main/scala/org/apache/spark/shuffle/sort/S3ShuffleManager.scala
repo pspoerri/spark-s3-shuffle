@@ -22,7 +22,7 @@
 
 package org.apache.spark.shuffle.sort
 
-import com.ibm.SparkS3ShuffleBuild
+import ch.pascalspoerri.SparkS3ShuffleBuild
 import org.apache.spark._
 import org.apache.spark.internal.Logging
 import org.apache.spark.shuffle._
