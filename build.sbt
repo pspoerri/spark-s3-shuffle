@@ -4,7 +4,7 @@
 //
 
 scalaVersion := sys.env.getOrElse("SCALA_VERSION", "2.12.18")
-organization := "com.ibm"
+organization := "ch.pascalspoerri"
 name := "spark-s3-shuffle"
 val sparkVersion = sys.env.getOrElse("SPARK_VERSION", "3.5.10")
 
@@ -16,7 +16,7 @@ git.uncommittedSignifier := Some("DIRTY")
 
 // Build info
 buildInfoObject := "SparkS3ShuffleBuild"
-buildInfoPackage := "com.ibm"
+buildInfoPackage := "ch.pascalspoerri"
 buildInfoKeys ++= Seq[BuildInfoKey](
   BuildInfoKey.action("buildTime") {
     System.currentTimeMillis
