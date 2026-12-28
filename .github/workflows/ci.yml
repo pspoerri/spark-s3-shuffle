@@ -7,7 +7,7 @@ on:
   pull_request:
   push:
     branches:
-    - main
+    - spark-3
     tags:
     - v*
 
@@ -28,6 +28,10 @@ jobs:
         - spark: 3.5.5
           scala: 2.12.18
         - spark: 3.5.5
+          scala: 2.13.8
+        - spark: 3.5.10
+          scala: 2.12.18
+        - spark: 3.5.10
           scala: 2.13.8
     runs-on: ubuntu-22.04
     # Write access is only used by the upload steps on v* tags.

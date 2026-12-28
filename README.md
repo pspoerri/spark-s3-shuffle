@@ -3,8 +3,12 @@
 This plugin allows storing [Apache Spark](https://spark.apache.org/) shuffle data on S3 compatible object storage (e.g.
 S3A, COS). It uses the Java Hadoop-Filesystem abstraction for interoperability for COS, S3A and even local file systems.
 
-Builds for Spark 3.1.x are tagged with `vX.X-spark3.1` and tracked on
-branch [spark-3.1](https://github.com/IBM/spark-s3-shuffle/tree/spark-3.1).
+The `spark-3` branch is built for Spark 3.4.4 and Spark 3.5.2 or later (Scala 2.12 and 2.13). Its releases are tagged with
+`vX.X-spark3`. Spark 4 is supported on the [main](https://github.com/pspoerri/spark-s3-shuffle/tree/main) branch.
+
+Use [v0.9.6](https://github.com/IBM-Labs/spark-s3-shuffle/releases/tag/v0.9.6) for older versions of Spark 3.2 to 3.5.
+Builds for Spark 3.1.x are tagged with `vX.X-spark3.1` and tracked on branch
+[spark-3.1](https://github.com/pspoerri/spark-s3-shuffle/tree/spark-3.1).
 
 *Note*: This plugin is based on [Apache Spark Pull Request #34864](https://github.com/apache/spark/pull/34864/files). It
 has since been significantly rewritten.
